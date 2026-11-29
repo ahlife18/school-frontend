@@ -1,17 +1,10 @@
-import { getSupabaseClient } from '../supabase';
+import api from './api'; // your axios instance
 
 export async function registerSchool(schoolName, adminEmail) {
-  const { data, error } = await getSupabaseClient().rpc('register_school', {
-    school_name_input: schoolName,
-    admin_email_input: adminEmail,
+  // This calls your Render backend, which inserts into Supabase safely
+  const response = await api.post('/api/schools', { 
+    name: schoolName, 
+    adminEmail: adminEmail 
   });
-
-  if (error) {
-    throw error;
-  }
-  if (!data) {
-    throw new Error('Supabase did not return a school ID.');
-  }
-
-  return data;
+  return response.data; // Returns the new school ID
 }
