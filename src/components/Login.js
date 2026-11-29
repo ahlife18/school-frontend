@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { signInWithEmailAndPassword } from 'firebase/auth';
-import { auth } from '../firebase';
+import { getSupabaseClient } from '../supabase';
 
 function Login({ onLogin, onPrincipalLogin }) {
   const [email, setEmail] = useState('');
@@ -21,15 +20,24 @@ function Login({ onLogin, onPrincipalLogin }) {
         }
       }
 
-      const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      const { data, error } = await getSupabaseClient().auth.signInWithPassword({
+        email,
+        password,
+      });
+      if (error) {
+        throw error;
+      }
+      if (!data.user) {
+        throw new Error('Supabase did not return a signed-in user.');
+      }
       
       if (isPrincipal) {
-        onPrincipalLogin(userCredential.user);
+        onPrincipalLogin(data.user);
       } else {
-        onLogin(userCredential.user);
+        onLogin(data.user);
       }
     } catch (error) {
-      setError('Invalid email or password');
+      setError(error.message || 'Unable to sign in.');
     }
   };
 

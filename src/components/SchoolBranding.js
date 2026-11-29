@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
-import { storage } from '../firebase';
-import { ref, listAll, getDownloadURL } from 'firebase/storage';
+import { getSupabaseClient } from '../supabase';
 import { useSchool } from '../context/SchoolContext';
 
 function SchoolBranding({ children }) {
@@ -12,22 +11,43 @@ function SchoolBranding({ children }) {
   useEffect(() => {
     if (!schoolId) return;
 
-    // 1. Load the logo
-    const logoRef = ref(storage, `schools/${schoolId}/logo.png`);
-    getDownloadURL(logoRef)
-      .then(url => setLogoUrl(url))
-      .catch(() => setLogoUrl('')); // fallback if no logo
+    let active = true;
+    const loadBranding = async () => {
+      try {
+        const client = getSupabaseClient();
+        const { data: files, error } = await client.storage
+          .from('school-branding')
+          .list(schoolId);
+        if (error) {
+          throw error;
+        }
 
-    // 2. Load all slide images
-    const slidesRef = ref(storage, `schools/${schoolId}`);
-    listAll(slidesRef).then(async (res) => {
-      const urls = await Promise.all(
-        res.items
-          .filter(item => item.name.startsWith('slide'))
-          .map(item => getDownloadURL(item))
-      );
-      setSlides(urls);
-    }).catch(() => setSlides([]));
+        const getUrl = (fileName) => client.storage
+          .from('school-branding')
+          .getPublicUrl(`${schoolId}/${fileName}`).data.publicUrl;
+        const logo = files.find(file => file.name === 'logo.png');
+        const slideUrls = files
+          .filter(file => file.name.startsWith('slide'))
+          .map(file => getUrl(file.name));
+
+        if (active) {
+          setLogoUrl(logo ? getUrl(logo.name) : '');
+          setSlides(slideUrls);
+          setCurrentSlide(0);
+        }
+      } catch (error) {
+        console.error('Failed to load school branding from Supabase:', error);
+        if (active) {
+          setLogoUrl('');
+          setSlides([]);
+        }
+      }
+    };
+
+    loadBranding();
+    return () => {
+      active = false;
+    };
   }, [schoolId]);
 
   // Auto-rotate slides every 6 seconds

@@ -10,6 +10,7 @@ import UploadResult from './components/UploadResult';
 import SubscriptionManager from './components/SubscriptionManager';
 import SchoolSignUp from './components/SchoolSignUp';
 import { useSchool } from './context/SchoolContext';
+import { getSupabaseClient } from './supabase';
 
 function App() {
   const [user, setUser] = useState(null);
@@ -39,7 +40,17 @@ function App() {
     setView('dashboard');
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    try {
+      const { error } = await getSupabaseClient().auth.signOut();
+      if (error) {
+        throw error;
+      }
+    } catch (error) {
+      window.alert(`Unable to sign out: ${error.message}`);
+      return;
+    }
+
     setUser(null);
     setIsPrincipal(false);
     setView('dashboard');

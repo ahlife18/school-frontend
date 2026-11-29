@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { getFirestore, collection, addDoc } from 'firebase/firestore';
-import { getApp } from 'firebase/app';
+import { registerSchool } from '../services/schools';
 
 function SchoolSignUp() {
   const [schoolName, setSchoolName] = useState('');
@@ -16,24 +15,13 @@ function SchoolSignUp() {
     setSchoolLink('');
 
     try {
-      const db = getFirestore(getApp());
-      
-      // ✅ Create the school document
-      const schoolRef = await addDoc(collection(db, 'schools'), {
-        schoolName,
-        adminEmail,
-        trialStartDate: new Date().toISOString(),
-        isSubscribed: false,
-        subscriptionEndDate: null,
-      });
-
-      const schoolId = schoolRef.id;
+      const schoolId = await registerSchool(schoolName, adminEmail);
       const link = `${window.location.origin}?schoolId=${schoolId}`;
 
       setSchoolLink(link);
       setMessage('✅ School registered successfully! Share this link with the school.');
     } catch (error) {
-      console.error('Firestore Error:', error);
+      console.error('Supabase Error:', error);
       setMessage('❌ Error: ' + error.message);
     } finally {
       setLoading(false);

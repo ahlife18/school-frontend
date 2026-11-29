@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { getFirestore, collection, addDoc } from 'firebase/firestore';
-import { getApp } from 'firebase/app';
+import { registerSchool } from '../services/schools';
 
 function SignUp() {
   const [schoolName, setSchoolName] = useState('');
@@ -16,17 +15,8 @@ function SignUp() {
     setSchoolLink('');
 
     try {
-      const db = getFirestore(getApp());
-      // Generate a unique school ID
-      const schoolRef = await addDoc(collection(db, 'schools'), {
-        schoolName,
-        adminEmail,
-        trialStartDate: new Date().toISOString(),
-        isSubscribed: false,
-        subscriptionEndDate: null
-      });
+      const schoolId = await registerSchool(schoolName, adminEmail);
       
-      const schoolId = schoolRef.id;
       const link = `${window.location.origin}?schoolId=${schoolId}`;
       
       setSchoolLink(link);
