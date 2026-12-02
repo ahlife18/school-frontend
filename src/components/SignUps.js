@@ -37,7 +37,7 @@ function SignUp() {
             type="text"
             value={schoolName}
             onChange={(e) => setSchoolName(e.target.value)}
-            placeholder="School Name (e.g. St. Mary's)"
+            placeholder="School Name (e.g. St. AHlife's)"
             required
             style={{ width: '100%', padding: '12px', borderRadius: '10px', border: '1px solid #ddd', fontSize: '16px' }}
           />
